@@ -21,8 +21,8 @@ import { WalletRequestError } from '../walletProvider.ts';
 import type { EventWriter } from './eventStream.ts';
 import type { WalletAnswer } from './walletAnswer.ts';
 import {
-  allowedToolUse, EMPTY_PARAMETERS, filePart, LOGPROBS, objectList, refuseUnlistedFields, toolResultContent,
-  unsupported, userContent,
+  allowedToolUse, EMPTY_PARAMETERS, filePart, invalidField, LOGPROBS, objectList, optionalText, refuseUnlistedFields,
+  toolResultContent, unsupported, userContent,
 } from './wireProtocol.ts';
 import type { AnswerContext, RequestFields, ToolMode, ToolUse, WireProtocol, WireRequest } from './wireProtocol.ts';
 
@@ -180,16 +180,29 @@ function mediaPart(mimeType: string | undefined, url: string, name?: string): Co
   throw unsupported(`${mimeType ?? 'untyped'} files`);
 }
 
+// The data or the address of a file part, which Google lists as required. A number, a list or an object there is
+// refused with the 400 that names the field: `startsWith` or `replace` on it threw a TypeError, a 500 the SDKs try
+// again. The type and the name, which a part may leave out, go through optionalText.
+function partText(value: unknown, field: string): string {
+  if (typeof value !== 'string') {
+    throw invalidField(field, 'a text');
+  }
+  return value;
+}
+
 function partOf(part: WirePart): ContentPart {
   if (typeof part.text === 'string') {
     return { type: 'text', text: part.text };
   }
   if (part.inlineData) {
-    const { mimeType, data, displayName } = part.inlineData;
+    const mimeType = optionalText(part.inlineData.mimeType, 'inlineData.mimeType');
+    const data = partText(part.inlineData.data, 'inlineData.data');
+    const displayName = optionalText(part.inlineData.displayName, 'inlineData.displayName');
     return mediaPart(mimeType, `data:${mimeType};base64,${data}`, displayName);
   }
   if (part.fileData) {
-    return mediaPart(part.fileData.mimeType, part.fileData.fileUri);
+    const mimeType = optionalText(part.fileData.mimeType, 'fileData.mimeType');
+    return mediaPart(mimeType, partText(part.fileData.fileUri, 'fileData.fileUri'));
   }
   throw unsupported(`the ${Object.keys(part).join(', ')} part`);
 }
