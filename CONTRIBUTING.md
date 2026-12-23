@@ -86,6 +86,8 @@ Run `npm run build` before `npm test`. One test of `@tensorpass/aiconnect-elemen
 
 `npm run dev` builds the four packages, since the demo imports their built files, then starts the demo, a bookshop playground on http://localhost:4605. It shows each interface module with `?module=panel`, `popup`, `inline`, `page` or `search`. A conversation in the demo needs AI Wallet installed in the browser, since the wallet holds the account that answers.
 
+`npm run shots -w @tensorpass/demo` takes the pictures the interface modules guide and the theming guide use. It starts a dev server on a port of its own, walks the plan in `apps/demo/src/shots/shotPlan.ts` and writes a PNG of each module at a laptop and a phone width, then the inline chat under the default tokens and two example themes, with a `manifest.json` that names the module, the viewport and the `--aic-*` tokens of each picture. The files land in `apps/demo/shots/out`, which git ignores, so the guides take them again with each release instead of keeping copies that go stale. Playwright's browsers are needed once: `npx playwright install chromium`.
+
 ## Layout
 
 | Folder | What it holds |

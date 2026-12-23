@@ -9,6 +9,9 @@ dist
 test-results/
 playwright-report/
 
+# The guides' pictures, written by apps/demo's shots script
+apps/demo/shots/out/
+
 
 # Session handoffs and the task roadmap, kept across sessions and outside .tmp
 /.continuations/

@@ -8,7 +8,8 @@
     "dev": "vite --port 4605 --strictPort",
     "build": "vite build",
     "preview": "vite preview --port 4605 --strictPort",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "shots": "node shots/capture.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.111",
